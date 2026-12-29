@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unánimo Online</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">U</span>
+        <div>
+          <h1>Unánimo Online</h1>
+          <p class="subtitle">Pensá como la mayoría para sumar más puntos</p>
+        </div>
+      </div>
+      <div id="roomHeaderPill" class="room-pill hidden">
+        <span>Sala <strong id="headerRoomCode">----</strong></span>
+        <button id="btnLeaveRoom" class="btn-ghost-sm" title="Salir de la sala">Salir</button>
+      </div>
+    </header>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- VISTA: INICIO -->
+    <main id="viewHome" class="view">
+      <section class="card hero-card">
+        <div class="form-group">
+          <label for="inputPlayerName">Tu apodo</label>
+          <input id="inputPlayerName" type="text" maxlength="20" placeholder="Ej: Nico" autocomplete="nickname" />
+        </div>
+
+        <div class="home-grid">
+          <div class="subcard">
+            <h2>Crear una sala</h2>
+            <p class="muted">Armá la partida y compartí el código o el link con tus amigos.</p>
+            <button id="btnCreateRoom" class="btn btn-primary btn-block">Crear sala nueva</button>
+          </div>
+
+          <div class="subcard">
+            <h2>Unirme con código</h2>
+            <div class="join-row">
+              <input id="inputRoomCode" type="text" maxlength="4" placeholder="ABCD" class="code-input" />
+              <button id="btnJoinRoom" class="btn btn-secondary">Entrar</button>
+            </div>
+            <p class="muted">Si se te cortó internet, usá el mismo código para volver sin perder tus puntos.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card rules-card">
+        <h3>¿Cómo se juega?</h3>
+        <ol class="rules-list">
+          <li>Sale una palabra disparadora (por ejemplo, <strong>Asado</strong>).</li>
+          <li>Cada jugador escribe en secreto hasta 8 palabras asociadas antes de que termine el tiempo.</li>
+          <li>Al revelar, el anfitrión puede unir sinónimos o plurales si la mesa está de acuerdo.</li>
+          <li>Si <strong>N</strong> jugadores escribieron la misma palabra, cada uno suma <strong>N puntos</strong>. Las palabras únicas suman 0.</li>
+        </ol>
+      </section>
+    </main>
+
+    <!-- VISTA: LOBBY -->
+    <main id="viewLobby" class="view hidden">
+      <section class="card">
+        <div class="lobby-header">
+          <div>
+            <span class="eyebrow">Código de sala</span>
+            <div class="big-code" id="lobbyRoomCode">----</div>
+          </div>
+          <div class="lobby-actions">
+            <button id="btnCopyLink" class="btn btn-secondary">Copiar link</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="lobby-grid">
+          <div>
+            <h3>Jugadores (<span id="lobbyPlayerCount">0</span>)</h3>
+            <ul id="lobbyPlayerList" class="player-list"></ul>
+          </div>
+
+          <div class="settings-box">
+            <h3>Configuración</h3>
+            <div class="form-group">
+              <label for="settingCategory">Mazo de palabras</label>
+              <select id="settingCategory">
+                <option value="all">Todos mezclados</option>
+                <option value="argentina">Argentina</option>
+                <option value="clasico">Clásico</option>
+                <option value="cultura">Cultura y vida</option>
+              </select>
+            </div>
+            <div class="settings-row">
+              <div class="form-group">
+                <label for="settingRounds">Rondas</label>
+                <select id="settingRounds">
+                  <option value="3">3 rondas</option>
+                  <option value="5">5 rondas</option>
+                  <option value="7">7 rondas</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="settingSeconds">Tiempo</label>
+                <select id="settingSeconds">
+                  <option value="60">60 seg</option>
+                  <option value="90" selected>90 seg</option>
+                  <option value="120">120 seg</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="settingWords">Palabras</label>
+                <select id="settingWords">
+                  <option value="6">6</option>
+                  <option value="8" selected>8</option>
+                  <option value="10">10</option>
+                </select>
+              </div>
+            </div>
+            <p id="lobbySettingsHint" class="muted small"></p>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <button id="btnStartGame" class="btn btn-primary btn-lg hidden">Empezar partida</button>
+          <p id="waitingHostMsg" class="muted hidden">Esperando a que el anfitrión inicie la partida…</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- VISTA: ESCRITURA -->
+    <main id="viewWriting" class="view hidden">
+      <section class="card prompt-banner">
+        <div class="prompt-meta">
+          <span class="pill" id="writingRoundBadge">Ronda 1 / 3</span>
+          <span class="pill pill-accent" id="writingSubmittedBadge">0 / 0 listos</span>
+        </div>
+        <div class="prompt-word" id="writingPromptWord">PALABRA</div>
+        <div class="timer-wrap">
+          <div class="timer-bar-bg">
+            <div id="timerBarFill" class="timer-bar-fill"></div>
+          </div>
+          <span id="timerText" class="timer-text">01:30</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div id="wordsInputsContainer" class="words-grid"></div>
+        <div class="footer-bar">
+          <button id="btnSubmitWords" class="btn btn-primary btn-lg">Enviar mis palabras</button>
+          <button id="btnForceEnd" class="btn btn-ghost hidden">Cerrar ronda ahora</button>
+        </div>
+        <p id="submittedNotice" class="success-banner hidden">
+          ¡Listo! Tus palabras fueron enviadas. Esperando al resto de la sala…
+        </p>
+      </section>
+    </main>
+
+    <!-- VISTA: REVISIÓN Y FUSIÓN -->
+    <main id="viewReview" class="view hidden">
+      <section class="card">
+        <div class="review-header">
+          <div>
+            <span class="eyebrow" id="reviewRoundMeta">Ronda 1 — Revisión</span>
+            <h2 class="review-prompt" id="reviewPromptWord">PALABRA</h2>
+          </div>
+          <div id="hostMergeControls" class="review-actions hidden">
+            <button id="btnUndoMerge" class="btn btn-secondary" disabled>Deshacer fusión</button>
+            <button id="btnConfirmScores" class="btn btn-primary">Confirmar puntajes</button>
+          </div>
+        </div>
+
+        <p id="reviewInstructions" class="muted"></p>
+
+        <div id="reviewGroupsContainer" class="groups-grid"></div>
+      </section>
+    </main>
+
+    <!-- VISTA: RESULTADOS DE RONDA / PODIO FINAL -->
+    <main id="viewResults" class="view hidden">
+      <section class="card">
+        <div class="results-header">
+          <span class="eyebrow" id="resultsEyebrow">Fin de ronda</span>
+          <h2 id="resultsTitle">Tabla de posiciones</h2>
+        </div>
+
+        <div id="podiumContainer" class="podium hidden"></div>
+
+        <div id="scoreboardList" class="scoreboard"></div>
+
+        <div class="footer-bar">
+          <button id="btnNextRound" class="btn btn-primary btn-lg hidden">Siguiente ronda</button>
+          <button id="btnPlayAgain" class="btn btn-primary btn-lg hidden">Jugar de nuevo</button>
+          <p id="resultsWaitMsg" class="muted hidden">Esperando al anfitrión…</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

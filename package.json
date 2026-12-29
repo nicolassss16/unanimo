@@ -1,0 +1,16 @@
+{
+  "name": "unanimo-online",
+  "version": "1.0.0",
+  "description": "Juego multijugador online en tiempo real estilo Unánimo",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
